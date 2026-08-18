@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garden Simulator - Garden Tools & Uses</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;font-family:"Trebuchet MS",Arial,sans-serif;
+  color:#29452b;
+  background:linear-gradient(rgba(145,205,110,.18),rgba(67,120,55,.18)),#c8e9b3;
+}
+.game-container{width:96%;max-width:1500px;margin:auto;padding:18px 0 40px}
+.header{display:grid;grid-template-columns:330px 1fr;gap:16px;margin-bottom:16px}
+.logo{
+  background:linear-gradient(#80522b,#513019);border:5px solid #315d2d;border-radius:22px;
+  padding:18px;color:white;text-align:center;box-shadow:0 7px 0 #392316,0 12px 22px #0003
+}
+.logo h1{margin:0;font-size:34px;line-height:1;color:#caff46;text-shadow:2px 3px #24441d}
+.logo h2{margin:10px 0 0;color:#fff2b5;font-size:18px}
+.subtitle{
+  background:#fff9dc;border:4px solid #d6aa51;border-radius:20px;padding:18px;text-align:center;
+  box-shadow:0 5px 0 #a77831,0 10px 20px #0002;display:flex;flex-direction:column;justify-content:center
+}
+.subtitle h2{margin:0;color:#33723a;font-size:25px}.subtitle p{margin:7px 0 0;font-weight:bold;color:#705b37}
+.status{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.status-card{
+  background:#fff9df;border:3px solid #d8ba70;border-radius:17px;padding:10px 14px;display:flex;
+  align-items:center;gap:10px;box-shadow:0 5px 0 #ad8d50
+}
+.status-icon{font-size:32px}.status-title{font-size:11px;font-weight:bold;color:#756039}
+.status-value{font-size:21px;font-weight:bold;color:#2e6a38}
+.mini-progress{height:9px;background:#d5d5d5;border-radius:20px;overflow:hidden;border:1px solid #78916c;margin-top:3px}
+.mini-progress-fill{width:100%;height:100%;background:linear-gradient(90deg,#4da044,#b7df3d);transition:width .5s}
+.main-layout{display:grid;grid-template-columns:315px 1fr;gap:18px}
+.farmer-panel{
+  background:#dcefca;border:5px solid #47773a;border-radius:24px;padding:15px;
+  box-shadow:0 7px 0 #345b2d,0 12px 25px #0003
+}
+.farmer-title{background:linear-gradient(#80512a,#58341b);color:white;border-radius:13px;padding:10px;text-align:center;font-size:18px;font-weight:bold;box-shadow:0 4px 0 #4b2c17;margin-bottom:11px}
+.farmer-scene{
+  height:285px;position:relative;overflow:hidden;border-radius:20px;border:3px solid #75a759;
+  background:linear-gradient(to bottom,#91d5f5 0%,#ccefff 44%,#9dd376 45%,#73ad53 72%,#5b963f 73%,#4c8239 100%)
+}
+.cloud{position:absolute;font-size:36px;opacity:.8}.cloud.one{left:10px;top:12px}.cloud.two{right:12px;top:42px;font-size:28px}
+.tree{position:absolute;bottom:47px;font-size:70px}.tree.left{left:-5px}.tree.right{right:-8px}
+.farmer-character{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:170px;text-align:center}
+.farmer-hat{font-size:58px;height:55px;line-height:55px;position:relative;z-index:3}
+.farmer-dog{font-size:105px;line-height:95px;position:relative;z-index:2;filter:drop-shadow(0 5px 3px #0004);transition:.3s}
+.farmer-overalls{width:105px;height:48px;margin:-12px auto 0;background:#2875a8;border:4px solid #1d5276;border-radius:17px 17px 8px 8px;position:relative;z-index:4}
+.farmer-overalls:before,.farmer-overalls:after{content:"";position:absolute;top:-22px;width:21px;height:38px;background:#2875a8;border:4px solid #1d5276}
+.farmer-overalls:before{left:12px;transform:rotate(-13deg)}.farmer-overalls:after{right:12px;transform:rotate(13deg)}
+.speech{background:white;border:3px solid #765129;border-radius:16px;padding:10px;text-align:center;font-weight:bold;margin-top:13px;min-height:62px;box-shadow:0 4px 8px #0002}
+.tips{margin-top:15px;background:#fff4bd;border:3px solid #d6a848;border-radius:15px;padding:12px;box-shadow:0 4px 0 #b38336}
+.tips h3{margin:0 0 6px;color:#71481e}.tips p{margin:5px 0;font-size:13px;line-height:1.4}
+.progress-section{margin-top:15px;background:white;border-radius:15px;padding:12px;border:3px solid #8bb875}
+.progress-label{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:6px}
+.progress-bar{height:18px;background:#d8d8d8;border-radius:20px;overflow:hidden;border:2px solid #779266}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#55a942,#b5df39);transition:width .6s}
+.board{background:#fff9e8;border:5px solid #6b4928;border-radius:24px;box-shadow:0 7px 0 #3e2918,0 12px 25px #0003;padding:16px}
+.board-title{background:linear-gradient(#80532b,#59351d);color:white;border-radius:13px;padding:12px;text-align:center;font-size:19px;font-weight:bold;box-shadow:0 5px 0 #3d2415;margin-bottom:14px}
+.board-title span{color:#d9ff46}.instruction{background:#fff0b9;border:3px solid #d4a546;border-radius:13px;padding:10px;text-align:center;font-weight:bold;margin-bottom:15px}
+.match-columns{display:grid;grid-template-columns:43% 57%;gap:15px}
+.column-heading{color:white;padding:10px;text-align:center;border-radius:12px;font-size:18px;font-weight:bold;margin-bottom:9px;box-shadow:0 4px 0 #0003}
+.tools-heading{background:linear-gradient(#4c9c46,#307633)}.description-heading{background:linear-gradient(#8053ad,#61388d)}
+.tool-card{
+  background:linear-gradient(#fffef2,#e8f3d4);border:3px solid #9ebd74;border-radius:15px;padding:7px;
+  margin-bottom:8px;min-height:75px;display:flex;align-items:center;gap:10px;cursor:grab;user-select:none;
+  box-shadow:0 4px 0 #7f9c60;transition:.2s
+}
+.tool-card:hover{transform:translateX(4px) scale(1.01);background:#f4ffe2}.tool-card.dragging{opacity:.45}.tool-card.used{opacity:.35;cursor:default}
+.tool-image{width:94px;height:61px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff8d2;border:2px solid #d3b56c;border-radius:11px}
+.tool-image svg{width:90px;height:58px}
+.tool-name{font-size:14px;font-weight:bold;color:#286332}.tool-hint{font-size:10px;color:#806f52;margin-top:2px}
+.description-card{
+  background:linear-gradient(135deg,#fffaff,#f1e7f9);border:3px solid #c4a4d7;border-radius:15px;padding:8px;
+  margin-bottom:8px;min-height:75px;display:flex;align-items:center;gap:8px;transition:.2s
+}
+.description-card.drag-over{background:#def5d7;border-color:#4eaa4a;transform:scale(1.02)}
+.description-card.correct{background:#c9f4c3;border-color:#3f9b3b}.description-card.wrong{animation:shake .4s;border-color:#d44a3a}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.number{width:36px;height:36px;flex-shrink:0;background:#6741a1;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:3px solid #8b68bd}
+.drop-slot{width:80px;min-width:80px;height:43px;border:2px dashed #9c7ab7;border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;color:#967dab;font-size:9px;font-weight:bold}
+.drop-slot.filled{background:#e4f8dc;border:2px solid #58a74d;color:#327432;font-size:9px}
+.description-text{flex:1;font-size:12px;line-height:1.35;font-weight:bold;color:#3e3449}
+.feedback{min-height:35px;text-align:center;font-size:16px;font-weight:bold;padding:7px;border-radius:10px;margin-top:5px}
+.feedback.correct{color:#24752c;background:#dcf5d8}.feedback.wrong{color:#a73529;background:#ffe0db}
+.buttons{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.game-button{border:none;border-radius:14px;padding:12px 25px;font-family:inherit;font-size:16px;font-weight:bold;color:white;cursor:pointer;box-shadow:0 5px 0 #0004;transition:.15s}
+.game-button:hover{transform:translateY(-2px)}.game-button:active{transform:translateY(3px);box-shadow:0 2px 0 #0004}
+.check-button{background:linear-gradient(#62b83d,#398b31)}.restart-button{background:linear-gradient(#986436,#70451f)}
+.final-screen{display:none;position:fixed;inset:0;background:#1f3f1dcc;z-index:1000;align-items:center;justify-content:center;padding:20px}
+.final-card{width:95%;max-width:600px;background:#fff8d8;border:6px solid #70421f;border-radius:30px;padding:35px;text-align:center;box-shadow:0 10px 0 #3d2415,0 25px 50px #0006}
+.final-farmer{font-size:90px}.final-card h1{margin:5px 0;color:#347439}.final-score{font-size:42px;color:#39853c;font-weight:bold;margin:15px 0}.final-message{line-height:1.5;color:#5b503d}
+.confetti{position:fixed;width:10px;height:16px;top:-20px;z-index:2000;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:1050px){.header{grid-template-columns:1fr}.main-layout{grid-template-columns:1fr}.status{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.match-columns{grid-template-columns:1fr}.status{grid-template-columns:1fr}.buttons{flex-direction:column}.game-button{width:100%}}
+</style>
+</head>
+<body>
+<div class="game-container">
+
+<div class="header">
+  <div class="logo"><h1>🌿 GARDEN</h1><h1>SIMULATOR</h1><h2>🛠️ TOOLS & USES</h2></div>
+  <div class="subtitle"><h2>🌱 Identify and Classify Garden Tools and Their Uses</h2><p>Become a Junior Gardener and help our Farmer keep the garden growing!</p></div>
+</div>
+
+<div class="status">
+  <div class="status-card"><div class="status-icon">🏆</div><div><div class="status-title">SCORE</div><div class="status-value"><span id="score">0</span> / 140</div></div></div>
+  <div class="status-card"><div class="status-icon">📋</div><div><div class="status-title">MATCHES</div><div class="status-value"><span id="matches">0</span> / 14</div></div></div>
+  <div class="status-card"><div class="status-icon">😊</div><div style="flex:1"><div class="status-title">HAPPINESS</div><div class="status-value"><span id="happiness">100</span>%</div><div class="mini-progress"><div class="mini-progress-fill" id="happinessBar"></div></div></div></div>
+  <div class="status-card"><div class="status-icon">🌱</div><div style="flex:1"><div class="status-title">GARDEN PROGRESS</div><div class="status-value"><span id="gardenProgress">0</span>%</div><div class="mini-progress"><div class="mini-progress-fill" id="gardenBar"></div></div></div></div>
+</div>
+
+<div class="main-layout">
+
+<div class="farmer-panel">
+  <div class="farmer-title">👨‍🌾 MEET YOUR FARMER!</div>
+  <div class="farmer-scene">
+    <div class="cloud one">☁️</div><div class="cloud two">☁️</div>
+    <div class="tree left">🌳</div><div class="tree right">🌳</div>
+    <div class="farmer-character">
+      <div class="farmer-hat">👒</div>
+      <div class="farmer-dog" id="dog">🐶</div>
+      <div class="farmer-overalls"></div>
+    </div>
+  </div>
+  <div class="speech" id="speech">Hi there! 👋<br>Let's keep our garden beautiful!</div>
+  <div class="tips"><h3>💡 FARMER'S TIP</h3><p>Drag each garden tool to the description that correctly explains its use.</p><p>🌟 Correct answers earn points and help the garden grow!</p></div>
+  <div class="progress-section"><div class="progress-label"><span>🌱 Garden Growth</span><span id="growthText">0%</span></div><div class="progress-bar"><div class="progress-fill" id="growthBar"></div></div></div>
+</div>
+
+<div class="board">
+  <div class="board-title">🌻 <span>DRAG</span> each garden tool to its correct description and use! 🌻</div>
+  <div class="instruction">🎯 <strong>MISSION:</strong> Match all 14 garden tools correctly to complete your garden mission!</div>
+  <div class="match-columns">
+
+<div>
+<div class="column-heading tools-heading">🛠️ GARDEN TOOLS</div>
+
+<!-- Accurate tool illustrations: each SVG is drawn as a recognizable silhouette. -->
+
+<div class="tool-card" draggable="true" data-tool="shovel">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M51 8 L48 48" stroke="#8b542e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M45 8 Q51 3 58 8" fill="none" stroke="#5d361d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M36 45 Q50 41 63 45 L68 54 Q64 66 50 68 Q36 66 32 54 Z" fill="#747b7d" stroke="#424748" stroke-width="2.5"/>
+  <path d="M36 55 Q50 59 64 55" fill="none" stroke="#cfd2d2" stroke-width="2"/>
+</svg></div><div><div class="tool-name">Shovel</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="spade">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M51 7 L50 47" stroke="#8b542e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M44 8 Q51 3 58 8" fill="none" stroke="#5d361d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M34 44 L67 44 L62 65 Q50 69 39 65 Z" fill="#777e80" stroke="#414647" stroke-width="2.5"/>
+  <path d="M35 49 L66 49" stroke="#d2d5d5" stroke-width="2"/>
+</svg></div><div><div class="tool-name">Spade</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="rake">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M55 5 L38 52" stroke="#8b542e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M22 47 Q40 53 66 45" fill="none" stroke="#555b5c" stroke-width="4"/>
+  <g stroke="#555b5c" stroke-width="2.5" stroke-linecap="round">
+    <path d="M23 47 L19 60"/><path d="M29 49 L26 62"/><path d="M35 51 L33 64"/>
+    <path d="M42 51 L40 64"/><path d="M49 50 L48 63"/><path d="M56 48 L56 60"/><path d="M63 46 L64 58"/>
+  </g>
+</svg></div><div><div class="tool-name">Garden Rake</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="hoe">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M56 5 L48 49" stroke="#8b542e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M48 48 L49 54" stroke="#555b5c" stroke-width="7"/>
+  <path d="M23 52 Q49 47 77 52 L74 62 Q49 67 26 62 Z" fill="#707678" stroke="#424748" stroke-width="2.5"/>
+  <path d="M26 61 Q50 66 74 61" fill="none" stroke="#d1d4d4" stroke-width="2.5"/>
+</svg></div><div><div class="tool-name">Garden Hoe</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="watering">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M22 27 Q21 22 27 21 L58 21 Q66 22 67 29 L64 56 Q62 62 54 63 L32 63 Q24 62 23 56 Z" fill="#39a59c" stroke="#216d6d" stroke-width="2.5"/>
+  <path d="M29 25 Q28 7 44 8 Q60 8 59 25" fill="none" stroke="#216d6d" stroke-width="6"/>
+  <path d="M66 34 L88 23 L92 30 L69 43" fill="#39a59c" stroke="#216d6d" stroke-width="2.5"/>
+  <circle cx="90" cy="26" r="6" fill="#8ad3c8" stroke="#216d6d" stroke-width="2"/>
+</svg></div><div><div class="tool-name">Watering Can</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="trowel">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M53 40 L82 26" stroke="#78a83e" stroke-width="9" stroke-linecap="round"/>
+  <path d="M53 40 L82 26" stroke="#c2df72" stroke-width="3" stroke-linecap="round"/>
+  <path d="M49 42 Q34 43 17 56 Q13 60 18 63 Q37 59 53 45 Z" fill="#8e9697" stroke="#505556" stroke-width="2.5"/>
+  <path d="M20 57 Q36 52 50 43" fill="none" stroke="#d9dcdc" stroke-width="2"/>
+</svg></div><div><div class="tool-name">Hand Trowel</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="fork">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M51 27 L51 63" stroke="#8b542e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M30 25 Q51 31 72 25" fill="none" stroke="#555b5c" stroke-width="5"/>
+  <g stroke="#555b5c" stroke-width="4" stroke-linecap="round">
+    <path d="M32 24 L30 10"/><path d="M45 27 L44 9"/><path d="M57 27 L58 9"/><path d="M70 24 L72 10"/>
+  </g>
+</svg></div><div><div class="tool-name">Garden Fork</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="cultivator">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M55 43 L55 62" stroke="#8b542e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M55 44 Q45 27 28 18" fill="none" stroke="#5b6162" stroke-width="4"/>
+  <path d="M55 44 Q53 25 51 14" fill="none" stroke="#5b6162" stroke-width="4"/>
+  <path d="M55 44 Q62 25 69 16" fill="none" stroke="#5b6162" stroke-width="4"/>
+  <path d="M55 44 Q70 31 83 25" fill="none" stroke="#5b6162" stroke-width="4"/>
+  <rect x="46" y="54" width="18" height="10" rx="5" fill="#4e983d"/>
+</svg></div><div><div class="tool-name">Hand Cultivator</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="pruning">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M48 38 L20 57" stroke="#d9493b" stroke-width="8" stroke-linecap="round"/>
+  <path d="M52 38 L81 57" stroke="#d9493b" stroke-width="8" stroke-linecap="round"/>
+  <path d="M49 36 Q33 22 18 19 Q20 33 46 41 Z" fill="#c9cdce" stroke="#555b5c" stroke-width="2.5"/>
+  <path d="M51 36 Q68 22 82 20 Q79 34 54 41 Z" fill="#e0e2e2" stroke="#555b5c" stroke-width="2.5"/>
+  <circle cx="50" cy="39" r="6" fill="#4d5354"/><circle cx="50" cy="39" r="2.5" fill="#ddd"/>
+</svg></div><div><div class="tool-name">Pruning Shears</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="hedgeshears">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M49 36 L17 16" stroke="#707778" stroke-width="5"/>
+  <path d="M51 36 L83 16" stroke="#707778" stroke-width="5"/>
+  <path d="M47 38 L16 61" stroke="#d44739" stroke-width="8" stroke-linecap="round"/>
+  <path d="M53 38 L84 61" stroke="#d44739" stroke-width="8" stroke-linecap="round"/>
+  <path d="M20 18 L48 34" stroke="#c7cbcc" stroke-width="3"/><path d="M80 18 L52 34" stroke="#c7cbcc" stroke-width="3"/>
+  <circle cx="50" cy="37" r="6" fill="#4d5354"/>
+</svg></div><div><div class="tool-name">Hedge Shears</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="scissors">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M49 35 L82 13" stroke="#666d6e" stroke-width="4"/>
+  <path d="M49 35 L82 57" stroke="#666d6e" stroke-width="4"/>
+  <path d="M31 19 Q20 19 20 29 Q20 37 30 36 L39 34 L34 26 Q32 22 31 19Z" fill="none" stroke="#39a354" stroke-width="6"/>
+  <path d="M31 51 Q20 51 20 42 Q20 34 30 35 L39 36 L34 44 Q32 48 31 51Z" fill="none" stroke="#39a354" stroke-width="6"/>
+  <circle cx="49" cy="35" r="5" fill="#555"/>
+</svg></div><div><div class="tool-name">Garden Scissors</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="wheelbarrow">
+<div class="tool-image"><svg viewBox="0 0 105 70">
+  <path d="M18 20 L78 20 L69 49 L29 49 Z" fill="#4d9c48" stroke="#326a32" stroke-width="3"/>
+  <path d="M24 25 L72 25 L66 43 L31 43 Z" fill="#78c667"/>
+  <path d="M31 49 L21 61 M67 49 L79 61" stroke="#555" stroke-width="4"/>
+  <circle cx="21" cy="61" r="8" fill="#555"/><circle cx="21" cy="61" r="3" fill="#bbb"/>
+  <path d="M70 49 L96 35 M72 53 L98 39" stroke="#8b542e" stroke-width="5" stroke-linecap="round"/>
+</svg></div><div><div class="tool-name">Wheelbarrow</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="weeder">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M51 36 L51 62" stroke="#8b542e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M51 38 Q42 28 29 20" fill="none" stroke="#555b5c" stroke-width="5"/>
+  <path d="M51 38 Q60 28 73 20" fill="none" stroke="#555b5c" stroke-width="5"/>
+  <path d="M29 20 L24 14 M73 20 L78 14" stroke="#555b5c" stroke-width="4" stroke-linecap="round"/>
+  <rect x="43" y="55" width="16" height="9" rx="4" fill="#4e983d"/>
+</svg></div><div><div class="tool-name">Hand Weeder</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+<div class="tool-card" draggable="true" data-tool="dibber">
+<div class="tool-image"><svg viewBox="0 0 100 70">
+  <path d="M51 10 L64 54 Q51 62 38 54 Z" fill="#8b542e" stroke="#5d361d" stroke-width="2.5"/>
+  <rect x="39" y="5" width="24" height="13" rx="6" fill="#c28a42" stroke="#70441f" stroke-width="2"/>
+  <path d="M44 23 L57 23" stroke="#dca66b" stroke-width="2"/>
+</svg></div><div><div class="tool-name">Planting Dibber</div><div class="tool-hint">Drag me!</div></div>
+</div>
+
+</div>
+
+<div>
+<div class="column-heading description-heading">📖 DESCRIPTION & USE</div>
+
+<div class="description-card" data-answer="cultivator"><div class="number">1</div><div class="drop-slot">DROP HERE</div><div class="description-text">A small hand tool with several curved tines used for loosening soil and removing small weeds.</div></div>
+<div class="description-card" data-answer="shovel"><div class="number">2</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used for digging holes, scooping soil, and moving loose materials such as compost.</div></div>
+<div class="description-card" data-answer="pruning"><div class="number">3</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used for cutting and trimming small branches, stems, and unwanted plant growth.</div></div>
+<div class="description-card" data-answer="spade"><div class="number">4</div><div class="drop-slot">DROP HERE</div><div class="description-text">A flat-bladed digging tool used for edging beds, cutting into soil, and digging.</div></div>
+<div class="description-card" data-answer="watering"><div class="number">5</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used to supply water to plants, especially seedlings and plants growing in containers.</div></div>
+<div class="description-card" data-answer="hoe"><div class="number">6</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used for loosening soil, making planting rows, breaking up soil, and removing weeds.</div></div>
+<div class="description-card" data-answer="fork"><div class="number">7</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used for loosening and turning soil and handling compost or other organic materials.</div></div>
+<div class="description-card" data-answer="wheelbarrow"><div class="number">8</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used for transporting soil, compost, leaves, tools, and other heavy garden materials.</div></div>
+<div class="description-card" data-answer="trowel"><div class="number">9</div><div class="drop-slot">DROP HERE</div><div class="description-text">A small hand tool used for planting seedlings, transplanting, and digging small holes.</div></div>
+<div class="description-card" data-answer="hedgeshears"><div class="number">10</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used for trimming and shaping hedges, shrubs, and plants with large amounts of foliage.</div></div>
+<div class="description-card" data-answer="scissors"><div class="number">11</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used for cutting soft stems, leaves, twine, string, and other light gardening materials.</div></div>
+<div class="description-card" data-answer="weeder"><div class="number">12</div><div class="drop-slot">DROP HERE</div><div class="description-text">A hand tool designed to remove unwanted weeds from the soil around plants.</div></div>
+<div class="description-card" data-answer="dibber"><div class="number">13</div><div class="drop-slot">DROP HERE</div><div class="description-text">A pointed tool used to make small holes in soil for planting seeds or seedlings.</div></div>
+<div class="description-card" data-answer="rake"><div class="number">14</div><div class="drop-slot">DROP HERE</div><div class="description-text">Used for gathering leaves, grass, and garden debris and for leveling loose soil.</div></div>
+
+</div>
+</div>
+
+<div class="feedback" id="feedback"></div>
+<div class="buttons">
+  <button class="game-button check-button" onclick="checkAnswers()">✓ CHECK ANSWERS</button>
+  <button class="game-button restart-button" onclick="restartGame()">↻ RESTART</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="final-screen" id="finalScreen">
+  <div class="final-card">
+    <div class="final-farmer">👒🐶</div>
+    <h1>🌻 GARDEN MISSION COMPLETE!</h1>
+    <h2>You helped our Farmer!</h2>
+    <div class="final-score"><span id="finalScore">0</span> / 140</div>
+    <div class="final-message" id="finalMessage"></div><br>
+    <button class="game-button check-button" onclick="restartGame()">🌱 PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+let score=0,matches=0,happiness=100,draggedTool=null;
+const TOTAL_TOOLS=14;
+const tools=document.querySelectorAll(".tool-card");
+const descriptions=document.querySelectorAll(".description-card");
+
+tools.forEach(tool=>{
+  tool.addEventListener("dragstart",function(e){
+    if(this.classList.contains("used")){e.preventDefault();return}
+    draggedTool=this;this.classList.add("dragging");
+    e.dataTransfer.setData("text/plain",this.dataset.tool);
+  });
+  tool.addEventListener("dragend",function(){this.classList.remove("dragging")});
+});
+
+descriptions.forEach(desc=>{
+  desc.addEventListener("dragover",function(e){
+    e.preventDefault();
+    if(!this.classList.contains("correct"))this.classList.add("drag-over");
+  });
+  desc.addEventListener("dragleave",function(){this.classList.remove("drag-over")});
+  desc.addEventListener("drop",function(e){
+    e.preventDefault();this.classList.remove("drag-over");
+    if(!draggedTool||this.classList.contains("correct"))return;
+    const selected=e.dataTransfer.getData("text/plain");
+    if(selected===this.dataset.answer){
+      this.classList.add("correct");
+      draggedTool.classList.add("used");draggedTool.draggable=false;
+      const slot=this.querySelector(".drop-slot");
+      slot.textContent="✓ "+draggedTool.querySelector(".tool-name").textContent;
+      slot.classList.add("filled");
+      matches++;score+=10;happiness=Math.min(100,happiness+2);
+      updateGame();showFeedback("🌟 CORRECT! Excellent work, Junior Gardener!","correct");farmerHappy();createConfetti(6);
+      if(matches===TOTAL_TOOLS)setTimeout(finishGame,900);
+    }else{
+      this.classList.add("wrong");
+      setTimeout(()=>this.classList.remove("wrong"),500);
+      score=Math.max(0,score-2);happiness=Math.max(0,happiness-4);
+      updateGame();showFeedback("❌ Not quite! Try another description.","wrong");farmerThinking();
+    }
+  });
+});
+
+function updateGame(){
+  document.getElementById("score").textContent=score;
+  document.getElementById("matches").textContent=matches;
+  document.getElementById("happiness").textContent=happiness;
+  document.getElementById("happinessBar").style.width=happiness+"%";
+  const p=Math.round(matches/TOTAL_TOOLS*100);
+  document.getElementById("gardenProgress").textContent=p;
+  document.getElementById("gardenBar").style.width=p+"%";
+  document.getElementById("growthBar").style.width=p+"%";
+  document.getElementById("growthText").textContent=p+"%";
+}
+function showFeedback(msg,type){
+  const f=document.getElementById("feedback");f.textContent=msg;f.className="feedback "+type;
+}
+function farmerHappy(){
+  const d=document.getElementById("dog");d.textContent="😄";d.style.transform="scale(1.12) rotate(-3deg)";
+  document.getElementById("speech").innerHTML="Great job! 🌟<br>Our garden is growing! 🌱";
+  setTimeout(()=>{d.textContent="🐶";d.style.transform="scale(1)"},1300);
+}
+function farmerThinking(){
+  const d=document.getElementById("dog");d.textContent="🤔";
+  document.getElementById("speech").innerHTML="Hmm... 🤔<br>Try another tool!";
+  setTimeout(()=>d.textContent="🐶",1100);
+}
+function checkAnswers(){
+  if(matches<TOTAL_TOOLS){
+    showFeedback("🌱 You still need to match "+(TOTAL_TOOLS-matches)+" more tool(s)!","wrong");farmerThinking();
+  }else finishGame();
+}
+function finishGame(){
+  document.getElementById("finalScreen").style.display="flex";
+  document.getElementById("finalScore").textContent=score;
+  let msg;
+  if(score>=135)msg="🏆 OUTSTANDING! You are officially a Garden Tool Expert!";
+  else if(score>=115)msg="🌟 GREAT JOB! You have a strong understanding of garden tools and their uses!";
+  else msg="🌱 GOOD EFFORT! Keep practicing and you will become an excellent gardener!";
+  document.getElementById("finalMessage").textContent=msg;createConfetti(50);
+}
+function createConfetti(amount=10){
+  const colors=["#ffcf33","#58a64a","#e66b5b","#6c50a8","#3d94b8","#f28e3d"];
+  for(let i=0;i<amount;i++){
+    const c=document.createElement("div");c.className="confetti";
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.left=Math.random()*100+"%";
+    c.style.animationDuration=(2+Math.random()*2)+"s";
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4000);
+  }
+}
+function restartGame(){
+  score=0;matches=0;happiness=100;draggedTool=null;
+  tools.forEach(t=>{t.classList.remove("used");t.draggable=true});
+  descriptions.forEach(d=>{
+    d.classList.remove("correct","wrong","drag-over");
+    const s=d.querySelector(".drop-slot");s.textContent="DROP HERE";s.classList.remove("filled");
+  });
+  document.getElementById("dog").textContent="🐶";
+  document.getElementById("dog").style.transform="scale(1)";
+  document.getElementById("speech").innerHTML="Hi there! 👋<br>Let's keep our garden beautiful!";
+  document.getElementById("feedback").textContent="";
+  document.getElementById("feedback").className="feedback";
+  document.getElementById("finalScreen").style.display="none";
+  updateGame();
+}
+updateGame();
+</script>
+</body>
+</html>
